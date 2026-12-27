@@ -1,11 +1,11 @@
 /* ==========================================================================
-   Pitchloom — Seed Data: Realistic B2B Proposals & Reusable Block Library
+   Pitchloom — Seed Data: IT Services Deal Desk Proposals & Block Library
    ========================================================================== */
 
 window.PITCHLOOM_SEED = {
   studioProfile: {
     name: 'Pitchloom Advisory Studio',
-    tagline: 'B2B Strategy, Digital Transformation & Growth Engineering',
+    tagline: 'IT Services Delivery, Cloud Modernization & Revenue Operations',
     address: 'Level 9, One Horizon Centre, Golf Course Road, Gurugram 122002',
     email: 'deals@pitchloom.studio',
     phone: '+91 124 489 2210',
@@ -15,7 +15,7 @@ window.PITCHLOOM_SEED = {
   },
 
   commercialModel: {
-    productName: 'Proposal Copilot',
+    productName: 'IT Services Deal Desk',
     fxRateUsdToInr: 84,
     gstRate: 0.18,
     trial: {
@@ -153,6 +153,8 @@ window.PITCHLOOM_SEED = {
       paymentSchedule: '40% Kick-off / 40% Phase 2 / 20% Go-Live',
       applyGst: true,
       gstRate: 18,
+      deliveryHours: 310,
+      blendedCostPerHour: 2100,
       executiveSummary: 'Sankalp Cloud is scaling from 18 to 45 account executives across Bengaluru, Mumbai, and Singapore, yet proposal turnaround currently averages 6.5 days due to fragmented Google Docs and manual pricing checks. This engagement deploys a structured B2B proposal operating system—integrating reusable value blocks, automated GST/discount guardrails, and live deal room telemetry—so Sankalp reps issue tailored, CFO-ready proposals in under 20 minutes and lift enterprise win rates across Q1–Q2 2027.',
       lineItems: [
         {
@@ -224,6 +226,8 @@ window.PITCHLOOM_SEED = {
       paymentSchedule: '50% Upfront / 50% Final Readout',
       applyGst: true,
       gstRate: 18,
+      deliveryHours: 280,
+      blendedCostPerHour: 2400,
       executiveSummary: 'Following rapid adoption of its diagnostic imaging suite across 110 hospital groups, Bharath MedTech requires disciplined commercial packaging before its Series C expansion. Our six-week advisory sprint benchmarks willingness-to-pay across Tier-1 and Tier-2 hospital networks, eliminates ad-hoc discounting, and equips field sales leaders with margin-protected annual subscription bundles.',
       lineItems: [
         {
@@ -292,6 +296,8 @@ window.PITCHLOOM_SEED = {
       paymentSchedule: 'Monthly Retainer (Net 15)',
       applyGst: true,
       gstRate: 18,
+      deliveryHours: 520,
+      blendedCostPerHour: 1850,
       executiveSummary: 'PayGrid FinServe is targeting 150 mid-market treasury and finance leaders across India in H1 2027. This six-month retained programme combines executive ABM storytelling, SEO-led technical playbooks, paid LinkedIn orchestration, and bespoke CFO buyer kits—directly connecting content investment to qualified pipeline velocity.',
       lineItems: [
         {
@@ -354,6 +360,8 @@ window.PITCHLOOM_SEED = {
       paymentSchedule: '40% Kick-off / 40% Phase 2 / 20% Handover',
       applyGst: true,
       gstRate: 18,
+      deliveryHours: 540,
+      blendedCostPerHour: 2350,
       executiveSummary: 'Deccan Logistics operates 38 regional hubs and a legacy on-prem identity directory facing upcoming ISO 27001 surveillance audits. We will execute a zero-downtime migration to federated Zero-Trust IAM with automated SSO, role-based access reviews, and DPDP-aligned audit logging across 1,400 endpoints.',
       lineItems: [
         {
@@ -415,6 +423,8 @@ window.PITCHLOOM_SEED = {
       paymentSchedule: '50% Upfront / 50% Delivery',
       applyGst: true,
       gstRate: 18,
+      deliveryHours: 160,
+      blendedCostPerHour: 2000,
       executiveSummary: 'MetricLeaf sought to lift expansion revenue from existing mid-market accounts from 18% to 32% of new ARR. We delivered health-score playbooks, executive QBR templates, and multi-year renewal proposal packs ready for immediate CSM deployment.',
       lineItems: [
         {
@@ -474,6 +484,8 @@ window.PITCHLOOM_SEED = {
       paymentSchedule: 'Quarterly Advance (Net 15)',
       applyGst: true,
       gstRate: 18,
+      deliveryHours: 240,
+      blendedCostPerHour: 1950,
       executiveSummary: 'Ahead of its product launch into enterprise manufacturing payroll, HarbourWorks retained our studio to sharpen category positioning, overhaul high-intent conversion pages, and run targeted outbound demand programmes across Mumbai and Pune.',
       lineItems: [
         {
@@ -533,6 +545,8 @@ window.PITCHLOOM_SEED = {
       paymentSchedule: '40% Kick-off / 40% Phase 2 / 20% Go-Live',
       applyGst: true,
       gstRate: 18,
+      deliveryHours: 320,
+      blendedCostPerHour: 2500,
       executiveSummary: 'Comprehensive integration blueprint connecting Coromandel’s 14 warehouse management nodes to SAP S/4HANA with real-time customs documentation, automated invoice reconciliation, and executive margin visibility.',
       lineItems: [
         {
@@ -592,6 +606,8 @@ window.PITCHLOOM_SEED = {
       paymentSchedule: '50% Upfront / 50% Final Readout',
       applyGst: true,
       gstRate: 18,
+      deliveryHours: 290,
+      blendedCostPerHour: 2450,
       executiveSummary: 'Draft advisory scope to harmonize commercial sales operations, pricing authority, and finance reporting across two recently acquired B2B industrial distribution portfolio companies within 100 days post-close.',
       lineItems: [
         {

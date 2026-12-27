@@ -1,7 +1,7 @@
 /* ==========================================================================
-   Pitchloom — AI B2B Proposal & Deal Room Copilot
+   Pitchloom — AI Revenue Proposal & Deal Desk for IT Service Companies
    Interactive SPA with localStorage persistence, Split-Pane Live Builder,
-   AI Executive Summary Drafter, SVG Pipeline Analytics & Trial Calculator
+   Margin & Effort Estimator, AI Summary Drafter, SVG Analytics & Pricing
    ========================================================================== */
 
 (function () {
@@ -128,6 +128,35 @@
     };
   }
 
+  function calcProposalMargin(proposal) {
+    const totals = calcProposalTotals(proposal);
+    const seedMatch = SEED.proposals.find(sp => sp.id === proposal.id);
+    const hours = Math.max(0, Number(
+      proposal.deliveryHours !== undefined
+        ? proposal.deliveryHours
+        : (seedMatch ? seedMatch.deliveryHours : 160)
+    ) || 0);
+    const costPerHour = Math.max(0, Number(
+      proposal.blendedCostPerHour !== undefined
+        ? proposal.blendedCostPerHour
+        : (seedMatch ? seedMatch.blendedCostPerHour : 2200)
+    ) || 0);
+    const deliveryCost = Math.round(hours * costPerHour);
+    const netRevenue = totals.netSubtotal;
+    const grossProfit = Math.round(netRevenue - deliveryCost);
+    const marginPct = netRevenue > 0 ? (grossProfit / netRevenue) * 100 : 0;
+    const statusClass = marginPct >= 40 ? 'is-healthy' : (marginPct >= 25 ? 'is-watch' : 'is-risk');
+    return {
+      hours,
+      costPerHour,
+      deliveryCost,
+      netRevenue,
+      grossProfit,
+      marginPct,
+      statusClass
+    };
+  }
+
   /* ---------- State & Persistence ---------- */
 
   function buildInitialState() {
@@ -171,6 +200,15 @@
       if (!raw) return buildInitialState();
       const parsed = JSON.parse(raw);
       const base = buildInitialState();
+      const rawProposals = Array.isArray(parsed.proposals) && parsed.proposals.length ? parsed.proposals : base.proposals;
+      const hydratedProposals = rawProposals.map(p => {
+        const seedMatch = SEED.proposals.find(sp => sp.id === p.id);
+        return {
+          ...p,
+          deliveryHours: p.deliveryHours !== undefined ? p.deliveryHours : (seedMatch ? seedMatch.deliveryHours : 160),
+          blendedCostPerHour: p.blendedCostPerHour !== undefined ? p.blendedCostPerHour : (seedMatch ? seedMatch.blendedCostPerHour : 2200)
+        };
+      });
       return {
         ...base,
         ...parsed,
@@ -181,7 +219,7 @@
           ...(parsed.pricing || {}),
           addons: { ...base.pricing.addons, ...((parsed.pricing && parsed.pricing.addons) || {}) }
         },
-        proposals: Array.isArray(parsed.proposals) && parsed.proposals.length ? parsed.proposals : base.proposals,
+        proposals: hydratedProposals,
         blocks: Array.isArray(parsed.blocks) && parsed.blocks.length ? parsed.blocks : base.blocks
       };
     } catch (e) {
@@ -512,9 +550,10 @@
     main.innerHTML = `
       <div class="view-header">
         <div>
-          <div class="view-eyebrow">Active Workspace · Proposal Copilot</div>
+          <div class="view-eyebrow">Active Workspace · IT Services Deal Desk</div>
           <h1 class="view-title">Deal Room</h1>
-          <p class="view-subtitle">Monitor live B2B proposals, buyer reading telemetry, and conversion momentum from initial draft through signed agreement.</p>
+          <p class="view-subtitle">Turn discovery into scoped, margin-aware proposals—with approved case studies, pricing packages, buyer reading telemetry, and CRM-to-contract handoff.</p>
+          <span class="demo-note-inline">Interactive demo · Sample data, telemetry &amp; acceptance stamps are simulated locally in your browser (localStorage).</span>
         </div>
         <div class="view-header-actions">
           <button type="button" class="btn btn-secondary" id="btn-dealroom-analytics">Pipeline Analytics</button>
@@ -526,17 +565,17 @@
         <div class="commercial-strip-item">
           <span class="strip-label">Initial Sales Model</span>
           <span class="strip-value">Paid proposal trial · <span class="mono">${formatMoney(15000)}</span> / trial</span>
-          <span class="strip-desc">Up to 3 live tailored proposals with deal room &amp; tracking</span>
+          <span class="strip-desc">3 live discovery-to-proposal deals with effort &amp; margin checks</span>
         </div>
         <div class="commercial-strip-item">
           <span class="strip-label">Recurring Model</span>
           <span class="strip-value">Monthly team plan · <span class="mono">${formatMoney(18000)}</span> / mo</span>
-          <span class="strip-desc">5 seats included, unlimited proposals &amp; block library</span>
+          <span class="strip-desc">5 seats, approved case studies, pricing tiers &amp; scope blocks</span>
         </div>
         <div class="commercial-strip-item">
-          <span class="strip-label">Expansion Opportunity</span>
-          <span class="strip-value">Contract &amp; sales management</span>
-          <span class="strip-desc">E-signatures, redlines, CLM repository &amp; pipeline analytics</span>
+          <span class="strip-label">Expansion &amp; Bundling</span>
+          <span class="strip-value">CRM, contract &amp; BidLedger handoff</span>
+          <span class="strip-desc">E-signatures, redlines, approvals &amp; deal velocity analytics</span>
         </div>
       </div>
 
@@ -937,6 +976,8 @@
             paymentSchedule: tpl === 'trial' ? '100% Upfront upon Activation' : '40% Kick-off / 40% Phase 2 / 20% Handover',
             applyGst: true,
             gstRate: 18,
+            deliveryHours: tpl === 'standard' ? 210 : (tpl === 'trial' ? 8 : 40),
+            blendedCostPerHour: tpl === 'trial' ? 1200 : 2100,
             executiveSummary: '',
             lineItems,
             blockIds: blockIds.filter(id => state.blocks.some(b => b.id === id)),
@@ -1154,6 +1195,21 @@
     `;
   }
 
+  function updateMarginEstimateDom() {
+    const p = getActiveProposal();
+    if (!p) return;
+    const m = calcProposalMargin(p);
+    const costEl = document.getElementById('margin-delivery-cost');
+    const profitEl = document.getElementById('margin-gross-profit');
+    const pctEl = document.getElementById('margin-gross-pct');
+    if (costEl) costEl.textContent = formatMoney(m.deliveryCost);
+    if (profitEl) profitEl.textContent = formatMoney(m.grossProfit);
+    if (pctEl) {
+      pctEl.textContent = m.netRevenue > 0 ? `${m.marginPct.toFixed(1)}%` : '—';
+      pctEl.className = `margin-metric-val ${m.netRevenue > 0 ? m.statusClass : ''}`;
+    }
+  }
+
   function updatePaperPreview() {
     const p = getActiveProposal();
     const paper = document.getElementById('proposal-paper');
@@ -1165,6 +1221,7 @@
       saveState.textContent = state.studioDirty ? 'Unsaved changes' : 'All changes saved';
       saveState.classList.toggle('is-dirty', state.studioDirty);
     }
+    updateMarginEstimateDom();
   }
 
   function renderStudio(main) {
@@ -1184,6 +1241,7 @@
     }
 
     const t = p.telemetry || {};
+    const margin = calcProposalMargin(p);
 
     main.innerHTML = `
       <div class="view-header no-print" style="margin-bottom:18px;padding-bottom:16px;">
@@ -1342,6 +1400,37 @@
                 <input type="checkbox" id="ed-gst-toggle"${p.applyGst ? ' checked' : ''} />
                 <span class="switch-slider"></span>
               </label>
+            </div>
+
+            <div class="margin-strip" id="margin-estimate-strip" aria-label="Internal margin and effort quick estimate">
+              <div class="margin-strip-head">
+                <span class="margin-strip-title">Margin &amp; Effort Quick Estimate</span>
+                <span class="margin-strip-tag">Internal only · Not printed</span>
+              </div>
+              <div class="margin-inputs-grid">
+                <div class="li-mini-field">
+                  <label for="ed-delivery-hours">Est. Delivery Hours</label>
+                  <input type="number" id="ed-delivery-hours" min="0" step="10" class="text-input" value="${margin.hours}" aria-label="Estimated delivery hours" />
+                </div>
+                <div class="li-mini-field">
+                  <label for="ed-blended-cost">Blended Cost (₹/hr)</label>
+                  <input type="number" id="ed-blended-cost" min="0" step="100" class="text-input" value="${margin.costPerHour}" aria-label="Blended delivery cost per hour in INR" />
+                </div>
+              </div>
+              <div class="margin-summary-grid">
+                <div class="margin-metric">
+                  <span class="margin-metric-label">Delivery Cost</span>
+                  <span class="margin-metric-val" id="margin-delivery-cost">${formatMoney(margin.deliveryCost)}</span>
+                </div>
+                <div class="margin-metric">
+                  <span class="margin-metric-label">Gross Profit</span>
+                  <span class="margin-metric-val" id="margin-gross-profit">${formatMoney(margin.grossProfit)}</span>
+                </div>
+                <div class="margin-metric">
+                  <span class="margin-metric-label">Est. Gross Margin</span>
+                  <span class="margin-metric-val ${margin.netRevenue > 0 ? margin.statusClass : ''}" id="margin-gross-pct">${margin.netRevenue > 0 ? `${margin.marginPct.toFixed(1)}%` : '—'}</span>
+                </div>
+              </div>
             </div>
           </section>
 
@@ -1510,6 +1599,36 @@
       saveState(true);
       updatePaperPreview();
     });
+
+    // Margin & Effort quick estimate (internal only)
+    const edHours = document.getElementById('ed-delivery-hours');
+    const edCost = document.getElementById('ed-blended-cost');
+    if (edHours) {
+      edHours.addEventListener('input', e => {
+        p.deliveryHours = Math.max(0, Number(e.target.value) || 0);
+        state.studioDirty = true;
+        saveState(true);
+        updateMarginEstimateDom();
+        const saveStateEl = document.getElementById('studio-save-state');
+        if (saveStateEl) {
+          saveStateEl.textContent = 'Unsaved changes';
+          saveStateEl.classList.add('is-dirty');
+        }
+      });
+    }
+    if (edCost) {
+      edCost.addEventListener('input', e => {
+        p.blendedCostPerHour = Math.max(0, Number(e.target.value) || 0);
+        state.studioDirty = true;
+        saveState(true);
+        updateMarginEstimateDom();
+        const saveStateEl = document.getElementById('studio-save-state');
+        if (saveStateEl) {
+          saveStateEl.textContent = 'Unsaved changes';
+          saveStateEl.classList.add('is-dirty');
+        }
+      });
+    }
 
     // Add Line Item
     document.getElementById('btn-add-line-item').addEventListener('click', () => {
@@ -2158,9 +2277,9 @@
     main.innerHTML = `
       <div class="view-header">
         <div>
-          <div class="view-eyebrow">Commercial Model &amp; Expansion Roadmap</div>
+          <div class="view-eyebrow">IT Services Deal Desk · Commercial Model &amp; Roadmap</div>
           <h1 class="view-title">Trial &amp; Pricing</h1>
-          <p class="view-subtitle">Start with a low-risk paid proposal trial, graduate to the monthly team subscription, and expand into full contract and sales management as revenue scales.</p>
+          <p class="view-subtitle">Pilot on 3 live IT services deals with effort and margin awareness, scale to a recurring deal desk across sales and pre-sales pods, and expand into CRM/contract handoff—or bundle alongside BidLedger.</p>
         </div>
         <div class="view-header-actions">
           <div class="currency-mini" role="group" aria-label="Pricing currency switch">
@@ -2190,12 +2309,12 @@
               <span class="stage-price-num">${formatMoney(cm.trial.priceInr)}</span>
               <span class="stage-price-unit">/ trial</span>
             </div>
-            <p class="stage-summary">Validate close-rate lift on active opportunities before rolling out across the whole revenue team.</p>
+            <p class="stage-summary">Validate discovery-to-proposal turnaround and gross-margin discipline on 3 active IT services opportunities.</p>
             <ul class="stage-features">
-              <li>Up to <strong>3 live tailored proposals</strong></li>
-              <li>Hosted client Deal Room &amp; view telemetry</li>
-              <li>AI executive summary drafting</li>
-              <li>Print / PDF export &amp; GST-ready tables</li>
+              <li>Up to <strong>3 live scoped proposals</strong></li>
+              <li>Effort &amp; gross-margin quick estimator</li>
+              <li>Approved case studies &amp; Deal Room preview</li>
+              <li>Print / A4 PDF export &amp; GST-ready tables</li>
             </ul>
           </div>
           <button type="button" class="btn btn-primary" style="width:100%;" id="btn-card-trial">${state.trialEnrollment ? 'View Trial Enrollment' : 'Start Paid Proposal Trial'}</button>
@@ -2209,12 +2328,12 @@
               <span class="stage-price-num">${formatMoney(cm.team.priceInr)}</span>
               <span class="stage-price-unit">/ month</span>
             </div>
-            <p class="stage-summary">The recurring operating system for B2B sales pods, consultancies, and agencies issuing proposals weekly.</p>
+            <p class="stage-summary">The recurring deal desk for IT service companies, systems integrators, and delivery-led consulting teams.</p>
             <ul class="stage-features">
               <li><strong>5 seats included</strong> (+${formatMoney(cm.team.extraSeatInr)}/extra seat)</li>
-              <li>Unlimited proposals &amp; Deal Rooms</li>
-              <li>Full reusable Block Library &amp; governance</li>
-              <li>Viewed-not-signed nudges &amp; CSV export</li>
+              <li>Unlimited proposals, pricing packages &amp; scopes</li>
+              <li>Reusable case study, SLA &amp; DPDP block library</li>
+              <li>Buyer dwell nudges &amp; CSV pipeline export</li>
             </ul>
           </div>
           <button type="button" class="btn btn-dark" style="width:100%;" id="btn-card-team">Configure Team Plan ↓</button>
@@ -2222,18 +2341,18 @@
 
         <article class="stage-card">
           <div>
-            <div class="stage-eyebrow">Stage 03 · Expansion Opportunity</div>
-            <h2 class="stage-name">Contract &amp; Sales Management</h2>
+            <div class="stage-eyebrow">Stage 03 · Expansion &amp; Bundling</div>
+            <h2 class="stage-name">Contract &amp; CRM Handoff</h2>
             <div class="stage-price">
               <span class="stage-price-num">Modular</span>
               <span class="stage-price-unit">add-ons</span>
             </div>
-            <p class="stage-summary">Unify proposal-to-cash by activating legal redlines, e-signatures, and executive pipeline forecasting inside Pitchloom.</p>
+            <p class="stage-summary">Connect approved proposals to legal redlines, e-signatures, CRM sync, and optional BidLedger RFP bundling.</p>
             <ul class="stage-features">
               <li><strong>E-Signature Suite</strong> (+${formatMoney(6000)}/mo)</li>
               <li><strong>CLM &amp; Redlines</strong> (+${formatMoney(9000)}/mo)</li>
               <li><strong>Sales Analytics</strong> (+${formatMoney(5000)}/mo)</li>
-              <li>Audit trails, approvals &amp; renewal tracking</li>
+              <li>CRM sync, approval gates &amp; BidLedger handoff</li>
             </ul>
           </div>
           <button type="button" class="btn btn-secondary" style="width:100%;" id="btn-card-expand">Enable All Expansion Modules</button>
