@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pitchloom — AI B2B Proposal &amp; Deal Room Copilot</title>
+  <meta name="description" content="Pitchloom is an editorial AI B2B proposal copilot and deal room studio. Draft tailored proposals with AI, manage reusable clause blocks, track buyer views, and close deals faster. Paid trial ₹15,000 for 3 live proposals · Team ₹18,000/month." />
+  <meta property="og:title" content="Pitchloom — AI B2B Proposal &amp; Deal Room Copilot" />
+  <meta property="og:description" content="Draft tailored B2B proposals, collaborate in live deal rooms, and track buyer telemetry from draft to signed contract." />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#FBF9F5" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a href="#app-main" class="skip-link">Skip to main content</a>
+
+  <!-- Top Editorial Navigation Bar -->
+  <header class="site-header no-print" id="site-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <button type="button" class="brand-mark" id="btn-brand-home" aria-label="Pitchloom Deal Room home">
+          <svg class="brand-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="3" stroke="#1E1B18" stroke-width="1.6"/>
+            <path d="M7.5 16.5L11 7.5H13.2L16.5 16.5" stroke="#1E1B18" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="8.7" y1="13.2" x2="15.3" y2="13.2" stroke="#C2410C" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <span class="brand-wordmark">Pitchloom<span class="brand-dot">.</span></span>
+        </button>
+
+        <nav class="primary-nav" id="primary-nav" aria-label="Primary navigation">
+          <button type="button" class="nav-tab is-active" data-view="deal-room" id="nav-deal-room" aria-current="page">Deal Room</button>
+          <button type="button" class="nav-tab" data-view="studio" id="nav-studio">Proposal Studio</button>
+          <button type="button" class="nav-tab" data-view="blocks" id="nav-blocks">Block Library</button>
+          <button type="button" class="nav-tab" data-view="analytics" id="nav-analytics">Pipeline Analytics</button>
+          <button type="button" class="nav-tab" data-view="pricing" id="nav-pricing">Trial &amp; Pricing</button>
+        </nav>
+      </div>
+
+      <div class="header-right">
+        <div class="currency-mini" role="group" aria-label="Display currency">
+          <button type="button" class="currency-pill is-active" id="btn-global-inr" data-currency="INR">₹ INR</button>
+          <button type="button" class="currency-pill" id="btn-global-usd" data-currency="USD">$ USD</button>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-header-trial">Start ₹15k Trial</button>
+      </div>
+    </div>
+
+    <!-- Mobile Horizontal Sub-Nav -->
+    <div class="mobile-nav-strip" id="mobile-nav-strip" aria-label="Mobile navigation">
+      <button type="button" class="nav-tab is-active" data-view="deal-room" id="mnav-deal-room">Deal Room</button>
+      <button type="button" class="nav-tab" data-view="studio" id="mnav-studio">Studio</button>
+      <button type="button" class="nav-tab" data-view="blocks" id="mnav-blocks">Blocks</button>
+      <button type="button" class="nav-tab" data-view="analytics" id="mnav-analytics">Analytics</button>
+      <button type="button" class="nav-tab" data-view="pricing" id="mnav-pricing">Pricing</button>
+    </div>
+  </header>
+
+  <!-- Main Workspace Root (renders exactly one active view and one <h1> at a time) -->
+  <main id="app-main" class="app-main" tabindex="-1"></main>
+
+  <!-- Editorial Footer -->
+  <footer class="site-footer no-print" id="site-footer">
+    <div class="footer-inner">
+      <div class="footer-meta">
+        <span class="footer-brand">Pitchloom</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span>Proposal Copilot — Paid Trial <strong class="mono">₹15,000</strong> (3 live proposals) · Team <strong class="mono">₹18,000/mo</strong> (5 seats) · Expand to CLM &amp; E-Sign</span>
+      </div>
+      <div class="footer-actions">
+        <span class="footer-saved" id="footer-storage-status">Saved locally</span>
+        <button type="button" class="btn-link" id="btn-reset-demo">Reset Demo Data</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal Portal -->
+  <div id="modal-root" class="modal-root no-print" hidden></div>
+
+  <!-- Toast Stack -->
+  <div id="toast-root" class="toast-root no-print" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
